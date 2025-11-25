@@ -6,8 +6,9 @@
     @if (SignInManager.IsSignedIn(User))
     {
         <span class="me-2 text-light">Hello @User.Identity?.Name</span>
-        <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
-            <button type="submit" class="btn btn-link text-light p-0">Logout</button>
+        <form id="logoutForm" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="~/" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-light" aria-label="Logout">Logout</button>
         </form>
     }
     else
@@ -15,8 +16,6 @@
         <form class="d-inline me-2" asp-area="Identity" asp-page="/Account/Login" method="get">
             <button type="submit" class="btn btn-sm btn-outline-light">Log in</button>
         </form>
-        <form class="d-inline" asp-area="Identity" asp-page="/Account/Register" method="get">
-            <button type="submit" class="btn btn-sm btn-primary">Register</button>
-        </form>
+        @* Register removed: accounts are created by admin only *@
     }
 </div>

@@ -219,5 +219,11 @@ namespace BusinessApp.Areas.Identity.Pages.Account
             }
             return (IUserEmailStore<IdentityUser>)_userStore;
         }
+
+        private IActionResult HandleExternalAccountNotLinked(string returnUrl)
+        {
+            TempData["ErrorMessage"] = "External registration is disabled. Please contact an administrator.";
+            return RedirectToPage("./Login", new { area = "Identity", returnUrl });
+        }
     }
 }
