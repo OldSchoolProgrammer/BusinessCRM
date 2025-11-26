@@ -1,13 +1,30 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using BusinessApp.Data;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using BusinessApp.Services;
 var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("BusinessAppContextConnection") ?? throw new InvalidOperationException("Connection string 'BusinessAppContextConnection' not found.");;
+// Register IEmailSender using Gmail SMTP credentials from environment variables
+var smtpUser = Environment.GetEnvironmentVariable("PANDORA_SMTP_USER");
+var smtpPass = Environment.GetEnvironmentVariable("PANDORA_SMTP_PASS");
 
-builder.Services.AddDbContext<BusinessAppContext>(options => options.UseSqlServer(connectionString));
-
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<BusinessAppContext>();
+if (!string.IsNullOrWhiteSpace(smtpUser) && !string.IsNullOrWhiteSpace(smtpPass))
+{
+    // Configure real SMTP sender (Gmail)
+    builder.Services.AddTransient<IEmailSender>(sp =>
+        new SmtpEmailSender(
+            smtpUser: smtpUser!,
+            smtpPass: smtpPass!,
+            host: "smtp.gmail.com",
+            port: 587,
+            enableSsl: true,
+            logger: sp.GetRequiredService<ILogger<SmtpEmailSender>>()));
+}
+else
+{
+    // Fallback: no-op sender so app continues to work in dev without secrets
+    builder.Services.AddSingleton<IEmailSender, BusinessApp.Services.NoOpEmailSender>();
+    builder.Services.Configure<Microsoft.Extensions.Logging.LoggerFilterOptions>(options => { });
+}
 
 builder.Services.AddRazorPages(); // enable Razor Pages (Identity)
 builder.Services.AddControllersWithViews();
